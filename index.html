@@ -5,169 +5,302 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CityCare Hospital Management System</title>
 <style>
-  :root { --teal:#0f766e; --teal-dark:#0b5a54; --bg:#f2f7f6; --ink:#16302d; --line:#cfe0dd; --red:#b42318; }
+  :root { --teal:#0f766e; --teal-dark:#0b5a54; --mint:#e3f2ef; --bg:#eef5f4; --ink:#16302d; --muted:#587570; --line:#d3e3e0; --red:#b42318; --amber:#b45309; --blue:#1d4ed8; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:"Segoe UI",Arial,sans-serif; background:var(--bg); color:var(--ink); }
-  header { background:var(--teal); color:#fff; padding:18px 24px; }
-  header h1 { margin:0; font-size:1.5rem; }
-  header p { margin:2px 0 0; opacity:.9; font-size:.95rem; }
-  nav { display:flex; gap:6px; padding:12px 24px 0; flex-wrap:wrap; }
-  nav button { padding:10px 18px; border:1px solid var(--line); border-bottom:0; background:#fff; font:inherit; cursor:pointer; border-radius:8px 8px 0 0; }
+  [hidden] { display:none !important; }
+  header { background:linear-gradient(120deg,var(--teal-dark),var(--teal)); color:#fff; padding:18px 28px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  header h1 { margin:0; font-size:1.5rem; letter-spacing:.3px; }
+  header p { margin:2px 0 0; opacity:.9; font-size:.9rem; }
+  .logout { background:rgba(255,255,255,.15); color:#fff; border:1px solid rgba(255,255,255,.5); padding:8px 16px; border-radius:20px; cursor:pointer; font:inherit; }
+  .logout:hover { background:rgba(255,255,255,.28); }
+  nav { display:flex; gap:6px; padding:16px 28px 0; flex-wrap:wrap; }
+  nav button { padding:10px 20px; border:1px solid var(--line); border-bottom:0; background:#fff; color:var(--muted); font:inherit; cursor:pointer; border-radius:10px 10px 0 0; }
   nav button[aria-selected="true"] { background:var(--teal); color:#fff; border-color:var(--teal); }
-  main { background:#fff; margin:0 24px 24px; padding:20px; border:1px solid var(--line); border-radius:0 8px 8px 8px; }
-  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:14px; }
-  .card { border:1px solid var(--line); border-radius:10px; padding:18px; text-align:center; }
-  .card b { display:block; font-size:2.2rem; color:var(--teal); }
-  form { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:18px; align-items:end; }
-  label { display:flex; flex-direction:column; font-size:.85rem; gap:4px; }
-  input, select { padding:9px; border:1px solid var(--line); border-radius:6px; font:inherit; min-width:150px; }
+  main { background:#fff; margin:0 28px 28px; padding:22px; border:1px solid var(--line); border-radius:0 12px 12px 12px; box-shadow:0 4px 14px rgba(15,118,110,.08); }
+  h2 { margin:0 0 14px; font-size:1.15rem; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:16px; }
+  .card { border:1px solid var(--line); border-left:6px solid var(--teal); border-radius:10px; padding:18px; background:var(--mint); }
+  .card b { display:block; font-size:2.3rem; color:var(--teal-dark); }
+  .card span { color:var(--muted); }
+  .toolbar { display:flex; gap:10px; flex-wrap:wrap; align-items:end; margin-bottom:14px; padding:14px; background:var(--mint); border-radius:10px; }
+  label { display:flex; flex-direction:column; font-size:.82rem; gap:4px; color:var(--muted); }
+  input, select { padding:9px 10px; border:1px solid var(--line); border-radius:6px; font:inherit; min-width:150px; background:#fff; color:var(--ink); }
+  input:focus, select:focus { border-color:var(--teal); }
   .primary { padding:10px 18px; background:var(--teal); color:#fff; border:0; border-radius:6px; font:inherit; cursor:pointer; }
   .primary:hover { background:var(--teal-dark); }
-  .danger { background:none; border:1px solid var(--red); color:var(--red); border-radius:6px; padding:5px 10px; cursor:pointer; font:inherit; }
+  .ghost { padding:10px 16px; background:#fff; color:var(--ink); border:1px solid var(--line); border-radius:6px; font:inherit; cursor:pointer; }
+  .small { padding:5px 10px; border-radius:6px; cursor:pointer; font:inherit; background:#fff; margin-right:4px; }
+  .edit { border:1px solid var(--blue); color:var(--blue); }
+  .danger { border:1px solid var(--red); color:var(--red); }
+  .search { margin-bottom:12px; }
+  .search input { width:100%; max-width:380px; }
   .scroll { overflow-x:auto; }
   table { width:100%; border-collapse:collapse; }
-  th, td { text-align:left; padding:10px; border-bottom:1px solid var(--line); }
-  th { background:#e6f1ef; }
-  .empty { color:#5b7773; padding:14px 0; }
+  th, td { text-align:left; padding:11px 10px; border-bottom:1px solid var(--line); }
+  th { background:var(--mint); color:var(--teal-dark); font-size:.9rem; }
+  tbody tr:hover { background:#f7fbfa; }
+  .empty { color:var(--muted); padding:16px 0; }
+  .badge { padding:3px 10px; border-radius:12px; font-size:.8rem; font-weight:600; }
+  .b-today { background:#fef3c7; color:var(--amber); }
+  .b-up { background:#dbeafe; color:var(--blue); }
+  .b-past { background:#e5e7eb; color:#4b5563; }
   :focus-visible { outline:3px solid #7cc4bc; outline-offset:2px; }
-  @media (max-width:600px) { main { margin:0 10px 10px; } nav { padding:10px 10px 0; } }
+  #login { min-height:100vh; display:flex; align-items:center; justify-content:center; background:linear-gradient(120deg,var(--teal-dark),var(--teal)); padding:16px; }
+  .login-box { background:#fff; padding:30px; border-radius:14px; width:100%; max-width:360px; box-shadow:0 10px 30px rgba(0,0,0,.2); }
+  .login-box h1 { margin:0 0 4px; font-size:1.4rem; color:var(--teal-dark); }
+  .login-box form { display:flex; flex-direction:column; gap:12px; margin-top:16px; }
+  .login-box input { width:100%; }
+  .hint { font-size:.8rem; color:var(--muted); margin-top:14px; }
+  #login-error { color:var(--red); font-size:.9rem; min-height:1.2em; }
+  .notice { background:#fee4e2; color:var(--red); padding:10px 14px; border-radius:8px; margin-bottom:14px; }
+  @media (max-width:600px) { main { margin:0 10px 10px; padding:14px; } nav { padding:12px 10px 0; } header { padding:14px; } }
 </style>
 </head>
 <body>
-<header>
-  <h1>CityCare Hospital Management System</h1>
-  <p>Manage patients, doctors and appointments in one place.</p>
-</header>
 
-<nav id="tabs" role="tablist">
-  <button role="tab" data-tab="dashboard" aria-selected="true">Dashboard</button>
-  <button role="tab" data-tab="patients" aria-selected="false">Patients</button>
-  <button role="tab" data-tab="doctors" aria-selected="false">Doctors</button>
-  <button role="tab" data-tab="appointments" aria-selected="false">Appointments</button>
-</nav>
+<div id="login">
+  <div class="login-box">
+    <h1>CityCare Hospital</h1>
+    <div>Admin sign in</div>
+    <form id="login-form">
+      <label>Username <input id="l-user" autocomplete="username" required></label>
+      <label>Password <input id="l-pass" type="password" autocomplete="current-password" required></label>
+      <div id="login-error" role="alert"></div>
+      <button class="primary" type="submit">Sign in</button>
+    </form>
+    <p class="hint">Sign in with the admin account. Passwords are checked on the server and stored hashed in the database.</p>
+  </div>
+</div>
 
-<main>
-  <section id="dashboard">
-    <div class="cards">
-      <div class="card"><b id="c-patients">0</b>Patients</div>
-      <div class="card"><b id="c-doctors">0</b>Doctors</div>
-      <div class="card"><b id="c-appts">0</b>Appointments</div>
-      <div class="card"><b id="c-today">0</b>Today</div>
+<div id="app" hidden>
+  <header>
+    <div>
+      <h1>CityCare Hospital Management System</h1>
+      <p>Manage patients, doctors and appointments in one place.</p>
     </div>
-  </section>
+    <button class="logout" id="logout" type="button">Log out</button>
+  </header>
 
-  <section id="patients" hidden>
-    <form id="patient-form">
-      <label>Full name <input id="p-name" required></label>
-      <label>Age <input id="p-age" type="number" min="0" max="120" required></label>
-      <label>Condition <input id="p-cond" required></label>
-      <button class="primary" type="submit">Add patient</button>
-    </form>
-    <div class="scroll"><table><thead><tr><th>Name</th><th>Age</th><th>Condition</th><th></th></tr></thead><tbody id="patient-rows"></tbody></table></div>
-  </section>
+  <nav id="tabs" role="tablist">
+    <button role="tab" data-tab="dashboard" aria-selected="true">Dashboard</button>
+    <button role="tab" data-tab="patients" aria-selected="false">Patients</button>
+    <button role="tab" data-tab="doctors" aria-selected="false">Doctors</button>
+    <button role="tab" data-tab="appointments" aria-selected="false">Appointments</button>
+  </nav>
 
-  <section id="doctors" hidden>
-    <form id="doctor-form">
-      <label>Doctor name <input id="d-name" required></label>
-      <label>Specialty <input id="d-spec" required></label>
-      <button class="primary" type="submit">Add doctor</button>
-    </form>
-    <div class="scroll"><table><thead><tr><th>Name</th><th>Specialty</th><th></th></tr></thead><tbody id="doctor-rows"></tbody></table></div>
-  </section>
+  <main>
+    <div id="notice" class="notice" role="alert" hidden></div>
+    <section id="dashboard">
+      <h2>Overview</h2>
+      <div class="cards">
+        <div class="card"><b id="c-patients">0</b><span>Patients</span></div>
+        <div class="card"><b id="c-doctors">0</b><span>Doctors</span></div>
+        <div class="card"><b id="c-appts">0</b><span>Appointments</span></div>
+        <div class="card"><b id="c-today">0</b><span>Appointments today</span></div>
+      </div>
+    </section>
 
-  <section id="appointments" hidden>
-    <form id="appt-form">
-      <label>Patient <select id="a-patient" required></select></label>
-      <label>Doctor <select id="a-doctor" required></select></label>
-      <label>Date <input id="a-date" type="date" required></label>
-      <label>Time <input id="a-time" type="time" required></label>
-      <button class="primary" type="submit">Book</button>
-    </form>
-    <div class="scroll"><table><thead><tr><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th></th></tr></thead><tbody id="appt-rows"></tbody></table></div>
-  </section>
-</main>
+    <section id="patients" hidden>
+      <h2>Patients</h2>
+      <form class="toolbar" id="patient-form">
+        <label>Full name <input id="p-name" required></label>
+        <label>Age <input id="p-age" type="number" min="0" max="120" required></label>
+        <label>Condition <input id="p-cond" required></label>
+        <button class="primary" id="p-btn" type="submit">Add patient</button>
+        <button class="ghost" type="button" data-cancel="patients" hidden>Cancel</button>
+      </form>
+      <div class="search"><input id="s-patients" type="search" placeholder="Search patients by name or condition" aria-label="Search patients"></div>
+      <div class="scroll"><table><thead><tr><th>Name</th><th>Age</th><th>Condition</th><th>Actions</th></tr></thead><tbody id="patient-rows"></tbody></table></div>
+    </section>
+
+    <section id="doctors" hidden>
+      <h2>Doctors</h2>
+      <form class="toolbar" id="doctor-form">
+        <label>Doctor name <input id="d-name" required></label>
+        <label>Specialty <input id="d-spec" required></label>
+        <button class="primary" id="d-btn" type="submit">Add doctor</button>
+        <button class="ghost" type="button" data-cancel="doctors" hidden>Cancel</button>
+      </form>
+      <div class="search"><input id="s-doctors" type="search" placeholder="Search doctors by name or specialty" aria-label="Search doctors"></div>
+      <div class="scroll"><table><thead><tr><th>Name</th><th>Specialty</th><th>Actions</th></tr></thead><tbody id="doctor-rows"></tbody></table></div>
+    </section>
+
+    <section id="appointments" hidden>
+      <h2>Appointments</h2>
+      <form class="toolbar" id="appt-form">
+        <label>Patient <select id="a-patient" required></select></label>
+        <label>Doctor <select id="a-doctor" required></select></label>
+        <label>Date <input id="a-date" type="date" required></label>
+        <label>Time <input id="a-time" type="time" required></label>
+        <button class="primary" id="a-btn" type="submit">Book</button>
+        <button class="ghost" type="button" data-cancel="appts" hidden>Cancel</button>
+      </form>
+      <div class="search"><input id="s-appts" type="search" placeholder="Search by patient, doctor or date" aria-label="Search appointments"></div>
+      <div class="scroll"><table><thead><tr><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead><tbody id="appt-rows"></tbody></table></div>
+    </section>
+  </main>
+</div>
 
 <script>
-  var KEY = 'citycare-hms';
   var today = new Date().toISOString().slice(0, 10);
-  var seed = {
-    patients: [
-      { id: 1, name: 'Aziza Karimova', age: 34, cond: 'Migraine' },
-      { id: 2, name: 'Bobur Rahimov', age: 52, cond: 'High blood pressure' }
-    ],
-    doctors: [
-      { id: 1, name: 'Dr. Nodira Saidova', spec: 'Neurology' },
-      { id: 2, name: 'Dr. Jasur Aliyev', spec: 'Cardiology' }
-    ],
-    appts: [ { id: 1, patientId: 1, doctorId: 1, date: today, time: '10:00' } ],
-    nextId: 10
-  };
-  var data;
-  try { data = JSON.parse(localStorage.getItem(KEY)); } catch (e) { data = null; }
-  if (!data) data = JSON.parse(JSON.stringify(seed));
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
+  var data = { patients: [], doctors: [], appts: [] };
+  var URLS = { patients: 'patients', doctors: 'doctors', appts: 'appointments' };
+  var loggedIn = false;
 
   function $(id) { return document.getElementById(id); }
-  function cell(text) { var td = document.createElement('td'); td.textContent = text; return td; }
-  function delBtn(onClick) {
-    var td = document.createElement('td'), b = document.createElement('button');
-    b.className = 'danger'; b.type = 'button'; b.textContent = 'Delete'; b.onclick = onClick;
-    td.appendChild(b); return td;
+  function showApp() { $('login').hidden = loggedIn; $('app').hidden = !loggedIn; }
+  function notify(msg) { var n = $('notice'); n.textContent = msg || ''; n.hidden = !msg; }
+
+  /* ---------- talk to the backend ---------- */
+  function api(method, url, body) {
+    return fetch(url, {
+      method: method, credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body)
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) { var err = new Error(j.error || ('Error ' + r.status)); err.status = r.status; throw err; }
+        return j;
+      });
+    });
   }
-  function fill(tbodyId, rows, cols, onDelete, emptyText) {
+  function handleError(err) {
+    if (err.status === 401) {
+      loggedIn = false; showApp(); $('login-error').textContent = 'Please sign in again.';
+    } else if (!err.status) {
+      notify('Cannot reach the server. Start it with: python server.py');
+    } else { notify(err.message); }
+  }
+  function loadAll() {
+    return Promise.all([api('GET', '/api/patients'), api('GET', '/api/doctors'), api('GET', '/api/appointments')])
+      .then(function (r) { data.patients = r[0]; data.doctors = r[1]; data.appts = r[2]; notify(''); render(); })
+      .catch(handleError);
+  }
+
+  /* ---------- login / logout ---------- */
+  $('login-form').onsubmit = function (e) {
+    e.preventDefault();
+    var form = this;
+    api('POST', '/api/login', { username: $('l-user').value.trim(), password: $('l-pass').value })
+      .then(function () { loggedIn = true; $('login-error').textContent = ''; form.reset(); showApp(); return loadAll(); })
+      .catch(function (err) {
+        $('login-error').textContent = err.status ? err.message : 'Cannot reach the server. Start it with: python server.py';
+      });
+  };
+  $('logout').onclick = function () {
+    api('POST', '/api/logout').catch(function () {}).then(function () {
+      loggedIn = false; data = { patients: [], doctors: [], appts: [] }; showApp();
+    });
+  };
+
+  /* ---------- drawing tables ---------- */
+  function cell(text) { var td = document.createElement('td'); td.textContent = text; return td; }
+  function badgeCell(text, cls) {
+    var td = document.createElement('td'), s = document.createElement('span');
+    s.className = 'badge ' + cls; s.textContent = text; td.appendChild(s); return td;
+  }
+  function actionCell(kind, id) {
+    var td = document.createElement('td');
+    var ed = document.createElement('button'); ed.type = 'button'; ed.className = 'small edit'; ed.textContent = 'Edit';
+    ed.onclick = function () { startEdit(kind, id); };
+    var del = document.createElement('button'); del.type = 'button'; del.className = 'small danger'; del.textContent = 'Delete';
+    del.onclick = function () { removeItem(kind, id); };
+    td.appendChild(ed); td.appendChild(del); return td;
+  }
+  function fill(tbodyId, kind, rows, cols, query, emptyText) {
     var tb = $(tbodyId); tb.textContent = '';
-    if (!rows.length) {
+    var q = query.trim().toLowerCase();
+    var shown = rows.filter(function (r) { return !q || r.cells.join(' ').toLowerCase().indexOf(q) !== -1; });
+    if (!shown.length) {
       var tr0 = document.createElement('tr'), td0 = document.createElement('td');
-      td0.colSpan = cols + 1; td0.className = 'empty'; td0.textContent = emptyText;
+      td0.colSpan = cols; td0.className = 'empty'; td0.textContent = q ? 'No results found.' : emptyText;
       tr0.appendChild(td0); tb.appendChild(tr0); return;
     }
-    rows.forEach(function (r) {
+    shown.forEach(function (r) {
       var tr = document.createElement('tr');
       r.cells.forEach(function (c) { tr.appendChild(cell(c)); });
-      tr.appendChild(delBtn(function () { onDelete(r.id); }));
+      if (r.badge) tr.appendChild(badgeCell(r.badge[0], r.badge[1]));
+      tr.appendChild(actionCell(kind, r.id));
       tb.appendChild(tr);
     });
   }
-  function nameOf(list, id) { var x = list.find(function (i) { return i.id === id; }); return x ? x.name : '(deleted)'; }
-  function options(sel, list) {
-    var s = $(sel); s.textContent = '';
+  function options(selId, list) {
+    var s = $(selId), prev = s.value; s.textContent = '';
     list.forEach(function (i) { var o = document.createElement('option'); o.value = i.id; o.textContent = i.name; s.appendChild(o); });
+    if (prev) s.value = prev;
+  }
+  function status(date) {
+    if (date === today) return ['Today', 'b-today'];
+    return date > today ? ['Upcoming', 'b-up'] : ['Past', 'b-past'];
   }
 
+  /* ---------- add / edit / delete (sent to the server) ---------- */
+  var cfg = {
+    patients: { form: 'patient-form', fields: ['p-name', 'p-age', 'p-cond'], keys: ['name', 'age', 'cond'], nums: ['age'], btn: 'p-btn', add: 'Add patient' },
+    doctors:  { form: 'doctor-form', fields: ['d-name', 'd-spec'], keys: ['name', 'spec'], nums: [], btn: 'd-btn', add: 'Add doctor' },
+    appts:    { form: 'appt-form', fields: ['a-patient', 'a-doctor', 'a-date', 'a-time'], keys: ['patientId', 'doctorId', 'date', 'time'], nums: ['patientId', 'doctorId'], btn: 'a-btn', add: 'Book' }
+  };
+  var editing = { patients: null, doctors: null, appts: null };
+
+  function startEdit(kind, id) {
+    var c = cfg[kind], rec = data[kind].find(function (r) { return r.id === id; });
+    if (!rec) return;
+    c.fields.forEach(function (f, i) { $(f).value = rec[c.keys[i]]; });
+    editing[kind] = id;
+    $(c.btn).textContent = 'Save changes';
+    document.querySelector('[data-cancel="' + kind + '"]').hidden = false;
+    $(c.form).scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  function stopEdit(kind) {
+    var c = cfg[kind];
+    editing[kind] = null; $(c.form).reset();
+    $(c.btn).textContent = c.add;
+    document.querySelector('[data-cancel="' + kind + '"]').hidden = true;
+  }
+  function removeItem(kind, id) {
+    if (!window.confirm('Delete this record?')) return;
+    api('DELETE', '/api/' + URLS[kind] + '/' + id)
+      .then(function () { if (editing[kind] === id) stopEdit(kind); return loadAll(); })
+      .catch(handleError);
+  }
+  Object.keys(cfg).forEach(function (kind) {
+    var c = cfg[kind];
+    $(c.form).onsubmit = function (e) {
+      e.preventDefault();
+      var rec = {};
+      c.fields.forEach(function (f, i) {
+        var v = $(f).value.trim(), k = c.keys[i];
+        rec[k] = c.nums.indexOf(k) !== -1 ? Number(v) : v;
+      });
+      var req = editing[kind] !== null
+        ? api('PUT', '/api/' + URLS[kind] + '/' + editing[kind], rec)
+        : api('POST', '/api/' + URLS[kind], rec);
+      req.then(function () { stopEdit(kind); return loadAll(); }).catch(handleError);
+    };
+  });
+  document.querySelectorAll('[data-cancel]').forEach(function (b) {
+    b.onclick = function () { stopEdit(b.dataset.cancel); };
+  });
+
+  /* ---------- draw everything ---------- */
   function render() {
     $('c-patients').textContent = data.patients.length;
     $('c-doctors').textContent = data.doctors.length;
     $('c-appts').textContent = data.appts.length;
     $('c-today').textContent = data.appts.filter(function (a) { return a.date === today; }).length;
 
-    fill('patient-rows', data.patients.map(function (p) { return { id: p.id, cells: [p.name, p.age, p.cond] }; }), 3,
-      function (id) { data.patients = data.patients.filter(function (p) { return p.id !== id; });
-        data.appts = data.appts.filter(function (a) { return a.patientId !== id; }); save(); render(); }, 'No patients yet.');
-    fill('doctor-rows', data.doctors.map(function (d) { return { id: d.id, cells: [d.name, d.spec] }; }), 2,
-      function (id) { data.doctors = data.doctors.filter(function (d) { return d.id !== id; });
-        data.appts = data.appts.filter(function (a) { return a.doctorId !== id; }); save(); render(); }, 'No doctors yet.');
-    fill('appt-rows', data.appts.map(function (a) {
-      return { id: a.id, cells: [nameOf(data.patients, a.patientId), nameOf(data.doctors, a.doctorId), a.date, a.time] };
-    }), 4, function (id) { data.appts = data.appts.filter(function (a) { return a.id !== id; }); save(); render(); }, 'No appointments yet.');
+    fill('patient-rows', 'patients', data.patients.map(function (p) { return { id: p.id, cells: [p.name, p.age, p.cond] }; }),
+      4, $('s-patients').value, 'No patients yet.');
+    fill('doctor-rows', 'doctors', data.doctors.map(function (d) { return { id: d.id, cells: [d.name, d.spec] }; }),
+      3, $('s-doctors').value, 'No doctors yet.');
+    fill('appt-rows', 'appts', data.appts.map(function (a) {
+      return { id: a.id, cells: [a.patientName, a.doctorName, a.date, a.time], badge: status(a.date) };
+    }), 6, $('s-appts').value, 'No appointments yet.');
     options('a-patient', data.patients);
     options('a-doctor', data.doctors);
   }
-
-  $('patient-form').onsubmit = function (e) {
-    e.preventDefault();
-    data.patients.push({ id: data.nextId++, name: $('p-name').value.trim(), age: Number($('p-age').value), cond: $('p-cond').value.trim() });
-    this.reset(); save(); render();
-  };
-  $('doctor-form').onsubmit = function (e) {
-    e.preventDefault();
-    data.doctors.push({ id: data.nextId++, name: $('d-name').value.trim(), spec: $('d-spec').value.trim() });
-    this.reset(); save(); render();
-  };
-  $('appt-form').onsubmit = function (e) {
-    e.preventDefault();
-    data.appts.push({ id: data.nextId++, patientId: Number($('a-patient').value), doctorId: Number($('a-doctor').value), date: $('a-date').value, time: $('a-time').value });
-    this.reset(); save(); render();
-  };
+  ['s-patients', 's-doctors', 's-appts'].forEach(function (id) { $(id).oninput = render; });
 
   document.querySelectorAll('#tabs button').forEach(function (b) {
     b.onclick = function () {
@@ -175,7 +308,14 @@
       ['dashboard', 'patients', 'doctors', 'appointments'].forEach(function (t) { $(t).hidden = (t !== b.dataset.tab); });
     };
   });
-  render();
+
+  /* ---------- start: are we already signed in? ---------- */
+  api('GET', '/api/me')
+    .then(function () { loggedIn = true; showApp(); return loadAll(); })
+    .catch(function (err) {
+      loggedIn = false; showApp();
+      if (!err.status) $('login-error').textContent = 'Cannot reach the server. Start it with: python server.py, then open http://localhost:8000';
+    });
 </script>
 </body>
 </html>
